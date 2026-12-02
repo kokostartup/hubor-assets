@@ -1,0 +1,178 @@
+@charset "utf-8";
+/*
+ * HUBOR 커스텀 스타일
+ * - hubor.js가 켜질 때 같은 폴더(jsDelivr 주소)에서 이 파일을 불러온다 (스크립트태그 방식). 원본 스킨 CSS는 고치지 않는다.
+ *   스킨 레이아웃에 <!--@css(/custom/hubor.css)-->로 넣어도 된다 (--hb-green 변수로 이미 있는지 판단).
+ * - 짝이 되는 스크립트: hubor.js (화면 구분 클래스 html.hb-page-* 를 붙인다)
+ * - 모든 선택자는 hb- 접두사 또는 hb- 클래스 아래로 한정해 원본과 충돌하지 않게 한다.
+ * - 모바일 우선: 기본값이 모바일(375~430px), PC는 미디어쿼리로 조정한다.
+ */
+:root {
+  --hb-green: #102a1e;      /* 헤더 색 (운영 스킨에서 확인) */
+  --hb-text: #222;
+  --hb-sub: #777;
+  --hb-line: #e6e3de;
+  --hb-bg: #f7f5f1;
+  --hb-sale: #d4382c;
+  --hb-kakao: #fee500;
+  --hb-kakao-text: #191919;
+  --hb-naver: #03c75a;
+}
+
+/* ── 미리보기 표시 (mode 'preview'에서 ?hubor_preview=1 로 켠 브라우저만) ── */
+.hb-preview-badge {
+  position: fixed; left: 8px; bottom: 96px; z-index: 2147482000;
+  padding: 6px 10px; border-radius: 999px; background: rgba(16, 42, 30, .92);
+  color: #fff; font-size: 12px; line-height: 1.2; box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+}
+.hb-preview-badge a { margin-left: 6px; color: #fee500 !important; text-decoration: underline; }
+
+/* ── 공통 버튼 ─────────────────────────────── */
+.hb-sns-btn {
+  display: flex; align-items: center; justify-content: center;
+  box-sizing: border-box; width: 100%; height: 52px; margin: 0 0 8px;
+  border-radius: 8px; font-size: 15px; font-weight: 700; line-height: 1;
+  text-decoration: none !important; -webkit-tap-highlight-color: transparent;
+}
+.hb-sns-btn span::before {
+  content: ""; display: inline-block; width: 20px; height: 20px; margin-right: 8px;
+  vertical-align: -4px; background: no-repeat center / contain;
+}
+.hb-sns-btn--kakao { background: var(--hb-kakao); color: var(--hb-kakao-text) !important; }
+.hb-sns-btn--kakao span::before {
+  /* 카카오 말풍선 */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23191919' d='M12 3C6.48 3 2 6.48 2 10.78c0 2.77 1.86 5.2 4.65 6.58l-.95 3.5c-.08.3.26.54.52.37l4.13-2.74c.54.06 1.1.1 1.65.1 5.52 0 10-3.49 10-7.8C22 6.47 17.52 3 12 3z'/%3E%3C/svg%3E");
+}
+.hb-sns-btn--naver { background: var(--hb-naver); color: #fff !important; }
+.hb-sns-btn--naver span::before {
+  width: 16px; height: 16px; vertical-align: -2px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23fff' d='M10.85 8.56 4.97 0H0v16h5.15V7.44L11.03 16H16V0h-5.15z'/%3E%3C/svg%3E");
+}
+
+/* ── P0-1 회원가입 페이지 간편가입 ─────────────────── */
+.hb-sns-join {
+  box-sizing: border-box; width: calc(100% - 24px); max-width: 480px; margin: 8px auto 24px; padding: 20px 16px 4px;
+  border: 1px solid var(--hb-line); border-radius: 12px; background: #fff; text-align: center;
+}
+.hb-sns-join__title { margin: 0 0 6px; font-size: 18px; font-weight: 700; color: var(--hb-text); }
+.hb-sns-join__desc { margin: 0 0 16px; font-size: 13px; color: var(--hb-sub); line-height: 1.5; }
+.hb-sns-join__or {
+  position: relative; margin: 16px 0 12px; font-size: 12px; color: #999;
+}
+.hb-sns-join__or::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--hb-line);
+}
+.hb-sns-join__or span { position: relative; padding: 0 10px; background: #fff; }
+
+/* 회원 페이지(로그인·가입)에서는 하단 골프장 배너를 숨겨 가입에 집중 */
+.hb-page-member #footer-banner { display: none !important; }
+
+/* ── 로그인 페이지 하단 시트 (간편가입 연결) ─────────────── */
+.hb-sheet { position: fixed; inset: 0; z-index: 2147483000; }
+.hb-sheet__dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .45); }
+.hb-sheet__panel {
+  position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box;
+  max-width: 480px; margin: 0 auto; padding: 24px 20px calc(16px + env(safe-area-inset-bottom));
+  border-radius: 16px 16px 0 0; background: #fff; text-align: center;
+  animation: hb-up .2s ease-out;
+}
+.hb-sheet__msg { margin: 0 0 16px; font-size: 15px; line-height: 1.5; color: var(--hb-text); }
+.hb-sheet__close { display: inline-block; padding: 8px 16px; font-size: 13px; color: #999 !important; }
+.hb-sheet__spinner {
+  display: block; width: 28px; height: 28px; margin: 0 auto 12px; border-radius: 50%;
+  border: 3px solid #eee; border-top-color: var(--hb-green); animation: hb-spin .8s linear infinite;
+}
+@keyframes hb-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes hb-spin { to { transform: rotate(360deg); } }
+
+/* ── P1-5 메인: 상품명·가격 표시 (BEST ITEMS) ───────────── */
+.hb-list-info .description strong.name { display: block !important; margin: 10px 0 4px; }
+.hb-list-info .description strong.name a,
+.hb-list-info .description strong.name a span {
+  font-size: 13px !important; line-height: 1.4 !important; color: var(--hb-text) !important;
+}
+.hb-list-info .description strong.name a {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  word-break: keep-all; text-decoration: none;
+}
+.hb-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; margin: 0 0 4px; line-height: 1.4; }
+.hb-price__rate { font-size: 14px; font-weight: 700; color: var(--hb-sale); }
+.hb-price__sale { font-size: 14px; font-weight: 700; color: var(--hb-text); }
+.hb-price__cons { font-size: 12px; color: #aaa; }
+
+/* ── P1-5 메인 (모바일): 첫 화면 높이 줄이고 문구·버튼 얹기 ───── */
+.hb-hero { display: none; }
+@media (max-width: 767px) {
+  .hb-page-main .hb-hero-wrap,
+  .hb-page-main .hb-hero-wrap .main_slide_m,
+  .hb-page-main .hb-hero-wrap .main_slide_m .slick-list,
+  .hb-page-main .hb-hero-wrap .main_slide_m .slick-track,
+  .hb-page-main .hb-hero-wrap .main_slide_m .slick-slide,
+  .hb-page-main .hb-hero-wrap .main_slide_m .slick-slide > a {
+    height: 76vh !important; min-height: 460px;
+  }
+  .hb-page-main .hb-hero-wrap { position: relative; overflow: hidden; }
+  .hb-hero {
+    display: block; position: absolute; left: 0; right: 0; bottom: 0; z-index: 1000;
+    padding: 72px 20px 24px; color: #fff;
+    background: linear-gradient(to top, rgba(0, 0, 0, .72) 0%, rgba(0, 0, 0, .35) 60%, rgba(0, 0, 0, 0) 100%);
+  }
+  .hb-hero__eyebrow { margin: 0 0 6px; font-size: 12px; letter-spacing: .12em; opacity: .85; }
+  .hb-hero__title { margin: 0 0 8px; font-size: 26px; font-weight: 700; line-height: 1.3; word-break: keep-all; }
+  .hb-hero__desc { margin: 0 0 16px; font-size: 14px; line-height: 1.5; opacity: .9; }
+  .hb-hero__btns { display: flex; gap: 8px; }
+  .hb-btn {
+    flex: 1; display: flex; align-items: center; justify-content: center; height: 48px;
+    border-radius: 8px; font-size: 14px; font-weight: 700; text-decoration: none !important;
+  }
+  .hb-btn--primary { background: #fff; color: var(--hb-green) !important; }
+  .hb-btn--ghost { border: 1px solid rgba(255, 255, 255, .8); color: #fff !important; }
+
+  /* Brand story: 이미지는 윗부분(하늘·깃발)만, 문구는 큰 글씨 HTML로 */
+  .hb-brand-crop .banner_img img { display: block; width: 100%; height: 28vw; object-fit: cover; object-position: 50% 0; }
+  .hb-brand-crop .banner_txt { display: none !important; }
+  .hb-brand { padding: 28px 20px 32px; background: var(--hb-green); color: #fff; }
+  .hb-brand__title { margin: 0 0 12px; font-size: 22px; font-weight: 400; }
+  .hb-brand__ko { margin: 0 0 10px; font-size: 15px; line-height: 1.6; word-break: keep-all; }
+  .hb-brand__en { margin: 0; font-size: 13px; line-height: 1.6; opacity: .75; }
+}
+@media (min-width: 768px) {
+  .hb-brand { display: none; }
+}
+
+/* ── 하단 골프장 소개 배너 제목 ──────────────────── */
+.hb-course-head { padding: 40px 0 16px; }
+.hb-course-head__title {
+  margin: 0 0 6px; padding-left: 15px; font-size: 22px; font-weight: 400; color: #4d4947;
+  font-family: Pretendard, Marcellus, sans-serif;
+}
+.hb-course-head__desc { margin: 0; padding: 0 15px; font-size: 13px; color: var(--hb-sub); }
+.hb-course-head__desc a { margin-left: 4px; color: var(--hb-text) !important; text-decoration: underline; }
+
+/* ── P1-4 상품 상세 "한눈에 보기" ───────────────────── */
+.hb-summary {
+  clear: both; box-sizing: border-box; margin: 16px; padding: 18px 16px;
+  border-radius: 12px; background: var(--hb-bg); color: var(--hb-text);
+}
+/* #detailArea는 flex(이미지 order 1, 상품정보·탭 order 2) → 상품정보 다음, 탭 앞에 오도록 */
+#detailArea > .hb-summary { order: 2; }
+.hb-summary__title { margin: 0 0 10px; font-size: 16px; font-weight: 700; }
+.hb-summary__points { margin: 0 0 12px; padding: 0; list-style: none; }
+.hb-summary__points li {
+  position: relative; margin: 0 0 6px; padding-left: 22px; font-size: 14px; line-height: 1.5; word-break: keep-all;
+}
+.hb-summary__points li::before {
+  content: ""; position: absolute; left: 2px; top: 5px; width: 12px; height: 7px;
+  border-left: 2px solid var(--hb-green); border-bottom: 2px solid var(--hb-green); transform: rotate(-45deg);
+}
+.hb-summary__facts { margin: 0; padding: 10px 0 0; border-top: 1px solid var(--hb-line); }
+.hb-summary__facts div { display: flex; margin: 0 0 4px; font-size: 13px; line-height: 1.6; }
+.hb-summary__facts dt { flex: 0 0 44px; margin: 0; color: var(--hb-sub); font-weight: 400; }
+.hb-summary__facts dd { margin: 0; font-weight: 700; }
+.hb-summary__review {
+  display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 700;
+  color: var(--hb-green) !important; text-decoration: underline;
+}
+@media (min-width: 768px) {
+  .hb-summary { max-width: 1200px; margin: 24px auto; padding: 24px; }
+}
