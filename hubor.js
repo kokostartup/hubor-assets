@@ -16,7 +16,7 @@
   if (window.HUBOR && window.HUBOR.loaded) { return; }
   var HB = window.HUBOR = window.HUBOR || {};
   HB.loaded = true;
-  HB.version = '2026-12-02.3';
+  HB.version = '2026-12-02.4';
 
   // 이 스크립트의 주소 (CSS를 같은 폴더에서 불러오기 위해). 실행 중에만 알 수 있어 맨 앞에서 잡는다
   var SCRIPT_SRC = (function () {
@@ -42,36 +42,59 @@
       naverText: '네이버로 가입하기',
       dividerText: '또는 아이디로 가입하기'
     },
-    // P1-5 메인 (2026-12-02 시안, references/README.md의 우선순위 1·2·3·6)
+    // P1-5 메인 (2026-12-02 A형 "브랜드 무드" 시안, references/README.md)
     // 모바일(767px 이하)에서만 바뀐다. PC 메인은 그대로 둔다.
-    // 문구의 사실 근거: 상품 28 상세 이미지(리뉴얼 안내·당일 발송·안세호프로·사이즈표), 로그인 페이지 신규가입 쿠폰 배너
+    // 문구의 사실 근거: 휴버 인스타 이미지 문구("올바른 그립을 위한 단, 하나의 장갑"), 상품 28 상세 이미지
+    // (리뉴얼 안내·당일 발송·안세호프로·사이즈표), 로그인 페이지 신규가입 쿠폰 배너
     main: {
       enabled: true,
       // 상품별 구매평 수 (2026-12-02 상품 상세 탭에서 확인). 숫자는 손으로 갱신한다. 0이면 표시하지 않는다
       reviewCounts: { '28': 159, '11': 7, '55': 6, '30': 5, '32': 4 },
-      // 맨 위 혜택 띠 (로그인한 회원에게는 숨김)
-      topbar: {
+      // 첫 화면: 사진 한 장(화면 가득) + 문구 한 줄 + 버튼 하나. 가격·구매평은 바로 아래 pick으로 내린다
+      // 기존 슬라이드(모델 사진)는 모바일에서 숨기고, 사진을 못 불러오면 원래 슬라이드를 다시 보여 준다
+      hero: {
+        enabled: true,
+        use: 'sea', // 쓸 사진 (variants의 이름). 미리보기에서는 주소에 ?hubor_hero=turf 를 붙여 바꿔 볼 수 있다
+        cta: '휴버그립 보러가기', // 누르면 pick.productNo 상품으로
+        variants: {
+          // 메인 인스타 배너의 휴버그립2 이미지 (1080×1350). 사진 위쪽에 브랜드 문구가 이미 들어 있어 버튼만 얹는다
+          // 주의: PNG 1.8MB → 고객 공개(live) 전에 같은 사진을 JPG(300KB 안팎)로 올려 주소를 바꾸는 게 좋다
+          sea: {
+            image: 'https://ecimg.cafe24img.com/pg406b66563925020/davidhanbiz/web/upload/appfiles/ZaReJam3QiELznoZeGGkMG/891ad4dfb387e80b1352646b62db78ba.png',
+            alt: '올바른 그립을 위한 단, 하나의 장갑 HUBORGRIP2 — 바다와 골프장 앞에서 휴버그립2를 낀 손이 상자를 든 모습',
+            position: '50% 40%',
+            eyebrow: '',
+            title: ''
+          },
+          // 상품 28 추가 이미지 (1000×1000, 잔디 위 장갑과 그립). 왼쪽 위 로고는 잘라 낸다
+          turf: {
+            image: 'https://ecimg.cafe24img.com/pg406b66563925020/davidhanbiz/web/product/extra/small/20261126/495dc5adc23f0429cb00234c433a271b.jpg',
+            alt: '휴버그립 장갑을 낀 손과 골프 클럽 그립',
+            position: '60% 50%',
+            eyebrow: 'HUBORGRIP 2',
+            title: '올바른 그립을 위한\n단, 하나의 장갑'
+          }
+        }
+      },
+      // 첫 화면 바로 아래 대표 상품 하나: 작은 사진·이름·가격·구매평·구매 버튼·가입 쿠폰
+      // 가격·할인율·이름·링크는 메인 BEST 진열에서 읽는다 (진열에 없으면 가격 줄을 뺀다)
+      pick: {
+        enabled: true,
+        productNo: '28',
+        eyebrow: 'BEST · 휴버그립 리뉴얼',
+        name: '휴버그립 3개 세트', // 진열에서 이름을 못 읽을 때만 쓴다
+        desc: '손바닥 실리콘 접착력을 전면 강화했어요.',
+        cta: '구매하러 가기'
+      },
+      // 가입 쿠폰 줄 (대표 상품 구매 버튼 아래. 로그인한 회원에게는 숨김)
+      coupon: {
         enabled: true,
         lead: '신규 가입하면',
         strong: '3,000원 쿠폰',
         cta: '카카오 1초 가입',
         href: '/member/login.html?hubor_sns=kakao'
       },
-      // 첫 화면: 기존 슬라이드(모델 사진) 대신 대표 상품 하나로 바로 보낸다
-      // 사진을 못 불러오면 원래 슬라이드를 그대로 보여 준다
-      hero: {
-        enabled: true,
-        productNo: '28', // 가격·할인율·링크는 메인 BEST 진열에서 읽는다 (진열에 없으면 가격 줄을 뺀다)
-        image: 'https://ecimg.cafe24img.com/pg406b66563925020/davidhanbiz/web/product/extra/small/20261126/495dc5adc23f0429cb00234c433a271b.jpg',
-        imageAlt: '휴버그립 장갑을 낀 손과 골프 클럽 그립',
-        badge: 'RENEWAL',
-        eyebrow: '휴버그립 리뉴얼',
-        title: '손에 착 감기는 그립,\n새로워진 휴버그립',
-        desc: '손바닥 실리콘 접착력을 전면 강화했어요.',
-        unit: '3개 세트',
-        cta: '휴버그립 3개 세트 보러가기'
-      },
-      // 첫 화면 아래 안심 문구 3칸
+      // 대표 상품 아래 안심 문구 3칸
       trust: {
         enabled: true,
         items: [
@@ -361,36 +384,52 @@
     return '<svg class="hb-icon" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
   }
 
-  // 혜택 띠 + 첫 화면 + 안심 문구 (원래 슬라이드 .main_play_img_w 앞에 넣고, 모바일에서 슬라이드를 숨김)
+  // 쓸 첫 화면 사진. 미리보기에서만 주소의 ?hubor_hero=이름 으로 바꿔 볼 수 있다 (기억하지 않음)
+  function heroKey(h) {
+    var m = PREVIEW && location.search.match(/[?&]hubor_hero=([\w-]+)/);
+    return m && h.variants[m[1]] ? m[1] : h.use;
+  }
+
+  // 첫 화면(사진 + 문구 한 줄 + 버튼) + 대표 상품(가격·구매평·버튼·가입 쿠폰) + 안심 문구
+  // 원래 슬라이드 .main_play_img_w 앞에 넣고, 모바일에서 슬라이드를 숨김
   function mainTop(items) {
     var c = CONFIG.main;
     var wrap = q('.main_play_img_w');
     if (!wrap || q('.hb-top')) { return; }
     var html = '';
-    var t = c.topbar;
-    if (t.enabled && !loggedIn()) {
-      html += '<a class="hb-topbar" href="' + esc(url(t.href)) + '">' +
-        '<span class="hb-topbar__text">' + esc(t.lead) + ' <b>' + esc(t.strong) + '</b></span>' +
-        '<span class="hb-topbar__cta">' + esc(t.cta) + ' &rsaquo;</span></a>';
+    var pk = c.pick;
+    var p = findItem(items, pk.productNo);
+    var link = url(p ? p.href : '/product/detail.html?product_no=' + pk.productNo);
+    var h = c.hero, key = heroKey(h), v = h.enabled ? h.variants[key] : null;
+    if (v && v.image) {
+      html += '<a class="hb-hero3 hb-hero3--' + esc(key) + '" href="' + esc(link) + '">' +
+        '<img class="hb-hero3__img" src="' + esc(v.image) + '" alt="' + esc(v.alt) + '"' +
+          (v.position ? ' style="object-position:' + esc(v.position) + '"' : '') + '>' +
+        '<span class="hb-hero3__body">' +
+          (v.eyebrow ? '<span class="hb-hero3__eyebrow">' + esc(v.eyebrow) + '</span>' : '') +
+          (v.title ? '<span class="hb-hero3__title">' + nl2br(v.title) + '</span>' : '') +
+          '<span class="hb-hero3__btn">' + esc(h.cta) + '</span>' +
+        '</span></a>';
     }
-    var h = c.hero;
-    if (h.enabled && h.image) {
-      var p = findItem(items, h.productNo);
-      var link = url(p ? p.href : '/product/detail.html?product_no=' + h.productNo);
-      var n = reviewCount(h.productNo);
-      html += '<section class="hb-hero2" aria-label="' + esc(h.eyebrow) + '">' +
-        '<a class="hb-hero2__media" href="' + esc(link) + '">' +
-          '<img src="' + esc(h.image) + '" alt="' + esc(h.imageAlt) + '">' +
-          (h.badge ? '<span class="hb-hero2__badge">' + esc(h.badge) + '</span>' : '') +
+    if (pk.enabled) {
+      var n = reviewCount(pk.productNo);
+      var t = c.coupon;
+      html += '<section class="hb-pick" aria-label="' + esc(pk.eyebrow) + '">' +
+        '<p class="hb-pick__eyebrow">' + esc(pk.eyebrow) + '</p>' +
+        '<a class="hb-pick__row" href="' + esc(link) + '">' +
+          (p && p.img ? '<span class="hb-pick__img"><img src="' + esc(p.img) + '" alt="" loading="lazy"></span>' : '') +
+          '<span class="hb-pick__info">' +
+            '<strong class="hb-pick__name">' + esc((p && p.name) || pk.name) + '</strong>' +
+            (pk.desc ? '<span class="hb-pick__desc">' + esc(pk.desc) + '</span>' : '') +
+            priceHtml(p, 'hb-price2 hb-price2--md') +
+          '</span>' +
         '</a>' +
-        '<div class="hb-hero2__body">' +
-          '<p class="hb-hero2__eyebrow">' + esc(h.eyebrow) + '</p>' +
-          '<h2 class="hb-hero2__title">' + nl2br(h.title) + '</h2>' +
-          (h.desc ? '<p class="hb-hero2__desc">' + esc(h.desc) + '</p>' : '') +
-          (n ? '<a class="hb-hero2__review" href="' + esc(url('/product/detail.html?product_no=' + h.productNo)) + '#prdReview">' + STARS + ' 구매평 ' + n + '개 &rsaquo;</a>' : '') +
-          (p && p.sale ? '<p class="hb-hero2__price">' + priceHtml(p, 'hb-price2') + (h.unit ? '<span class="hb-hero2__unit">' + esc(h.unit) + '</span>' : '') + '</p>' : '') +
-          '<a class="hb-cta" href="' + esc(link) + '">' + esc(h.cta) + '</a>' +
-        '</div>' +
+        (n ? '<a class="hb-pick__review" href="' + esc(url('/product/detail.html?product_no=' + pk.productNo)) + '#prdReview">' +
+          STARS + '<b>구매평 ' + n + '개</b><span>모두 보기 &rsaquo;</span></a>' : '') +
+        '<a class="hb-cta" href="' + esc(link) + '">' + esc(pk.cta) + '</a>' +
+        (t.enabled && !loggedIn() ? '<a class="hb-coupon" href="' + esc(url(t.href)) + '">' +
+          '<span class="hb-coupon__text">' + esc(t.lead) + ' <b>' + esc(t.strong) + '</b></span>' +
+          '<span class="hb-coupon__cta">' + esc(t.cta) + ' &rsaquo;</span></a>' : '') +
       '</section>';
     }
     var tr = c.trust;
@@ -404,16 +443,21 @@
     if (!html) { return; }
     var box = make('div', 'hb-top hb-mo', html);
     var header = q('#header');
-    if (header && header.offsetHeight) { box.style.paddingTop = header.offsetHeight + 'px'; }
+    if (header && header.offsetHeight) {
+      box.style.paddingTop = header.offsetHeight + 'px';
+      box.style.setProperty('--hb-head', header.offsetHeight + 'px'); // 첫 화면 높이 = 화면 높이 - 헤더
+    }
     wrap.parentNode.insertBefore(box, wrap);
-    var img = q('.hb-hero2__media img', box);
+    var img = q('.hb-hero3__img', box);
     if (img) {
       addClass(wrap, 'hb-hide-mo');
-      // 사진을 못 불러오면 새 첫 화면을 빼고 원래 슬라이드를 다시 보여 준다
+      // 사진을 못 불러오면 새 첫 화면을 빼고 원래 슬라이드를 맨 위에 다시 보여 준다 (대표 상품 등은 슬라이드 아래로)
       img.onerror = function () {
-        var s = q('.hb-hero2', box);
+        var s = q('.hb-hero3', box);
         if (s) { s.parentNode.removeChild(s); }
         wrap.className = wrap.className.replace(/\s*\bhb-hide-mo\b/, '');
+        box.style.paddingTop = '0';
+        after(wrap, box);
       };
     }
   }
