@@ -16,7 +16,7 @@
   if (window.HUBOR && window.HUBOR.loaded) { return; }
   var HB = window.HUBOR = window.HUBOR || {};
   HB.loaded = true;
-  HB.version = '2026-12-02.2';
+  HB.version = '2026-12-02.3';
 
   // 이 스크립트의 주소 (CSS를 같은 폴더에서 불러오기 위해). 실행 중에만 알 수 있어 맨 앞에서 잡는다
   var SCRIPT_SRC = (function () {
@@ -42,18 +42,75 @@
       naverText: '네이버로 가입하기',
       dividerText: '또는 아이디로 가입하기'
     },
-    // P1-5 모바일 메인
+    // P1-5 메인 (2026-12-02 시안, references/README.md의 우선순위 1·2·3·6)
+    // 모바일(767px 이하)에서만 바뀐다. PC 메인은 그대로 둔다.
+    // 문구의 사실 근거: 상품 28 상세 이미지(리뉴얼 안내·당일 발송·안세호프로·사이즈표), 로그인 페이지 신규가입 쿠폰 배너
     main: {
       enabled: true,
-      heroCta: {
+      // 상품별 구매평 수 (2026-12-02 상품 상세 탭에서 확인). 숫자는 손으로 갱신한다. 0이면 표시하지 않는다
+      reviewCounts: { '28': 159, '11': 7, '55': 6, '30': 5, '32': 4 },
+      // 맨 위 혜택 띠 (로그인한 회원에게는 숨김)
+      topbar: {
         enabled: true,
-        eyebrow: 'HUBOR GRIP 2nd',
-        title: '손에 착 감기는\n골프 장갑, 휴버그립',
-        desc: '그립 위치 가이드로 스윙을 더 안정적으로',
-        primary: { text: '휴버그립2 보러가기', href: '/product/detail.html?product_no=32' },
-        secondary: { text: '베스트 상품 보기', href: '#hb-best' }
+        lead: '신규 가입하면',
+        strong: '3,000원 쿠폰',
+        cta: '카카오 1초 가입',
+        href: '/member/login.html?hubor_sns=kakao'
       },
-      bestInfo: true, // BEST ITEMS 상품명·가격·할인율 표시
+      // 첫 화면: 기존 슬라이드(모델 사진) 대신 대표 상품 하나로 바로 보낸다
+      // 사진을 못 불러오면 원래 슬라이드를 그대로 보여 준다
+      hero: {
+        enabled: true,
+        productNo: '28', // 가격·할인율·링크는 메인 BEST 진열에서 읽는다 (진열에 없으면 가격 줄을 뺀다)
+        image: 'https://ecimg.cafe24img.com/pg406b66563925020/davidhanbiz/web/product/extra/small/20261126/495dc5adc23f0429cb00234c433a271b.jpg',
+        imageAlt: '휴버그립 장갑을 낀 손과 골프 클럽 그립',
+        badge: 'RENEWAL',
+        eyebrow: '휴버그립 리뉴얼',
+        title: '손에 착 감기는 그립,\n새로워진 휴버그립',
+        desc: '손바닥 실리콘 접착력을 전면 강화했어요.',
+        unit: '3개 세트',
+        cta: '휴버그립 3개 세트 보러가기'
+      },
+      // 첫 화면 아래 안심 문구 3칸
+      trust: {
+        enabled: true,
+        items: [
+          { icon: 'truck', title: '오늘 출발', desc: '평일 오후 4시 전 결제' },
+          { icon: 'medal', title: '안세호프로 Pick', desc: 'KPGA 투어프로 추천' },
+          { icon: 'ruler', title: '남녀 18~26호', desc: '손 크기별 사이즈' }
+        ]
+      },
+      // BEST ITEMS: 슬라이드 대신 2열 카드 (이름·할인율·가격·구매평 수)
+      best: {
+        enabled: true,
+        eyebrow: 'BEST ITEMS',
+        title: '지금 많이 찾는 상품',
+        max: 6,
+        moreText: '전체 상품 보기',
+        moreHref: '/category/all/60/'
+      },
+      // 구매평 묶음: 상품 28 구매평 1쪽(2026-12-02, 모두 5점)의 원문 그대로. 원문을 고치지 않는다 (중간 발췌는 …)
+      reviews: {
+        enabled: true,
+        productNo: '28',
+        eyebrow: 'REVIEW',
+        title: '골퍼들이 직접 남긴 구매평',
+        product: '휴버그립 3개 세트',
+        source: '네이버페이 구매평',
+        items: [
+          '그립이 손에 잘 감기고 쓸 때 미끄러지지 않아서 좋아요. 3개가 한 세트라 여유 있게 쓰기 좋고, 마감도 깔끔합니다.',
+          '그립 표면이 미끄럽지 않고 손에 착 감겨서 스윙할 때 클럽이 안정적으로 느껴집니다.',
+          '… 이번에 필드가서 첫 이글했어요~~ㅎㅎ 골프친지 2년아직안됐는데 이런행운이 왔네요~~ 휴버장갑 쫀쫀하니~~ 좋아요~~',
+          '쫀쫀하고 손에 착달라붙는게 좋네요 잘쓰겠습니다'
+        ],
+        moreText: '구매평 모두 보기'
+      },
+      // 기존 섹션 제목을 같은 모양(영문 작은 글씨 + 한글 제목)으로
+      heads: {
+        recommended: { eyebrow: 'RECOMMENDED', title: '프로와 골퍼들의 착용 영상' },
+        instagram: { eyebrow: 'FOLLOW US', title: '@HUBORGOLF' }
+      },
+      hideCourse: true, // 메인에서 하단 골프장(LADENA) 배너 숨김
       brandStory: {
         enabled: true,
         title: 'Brand story',
@@ -223,57 +280,196 @@
     }
   }
 
-  // ── P1-5 메인 ────────────────────────────────────────
+  // ── P1-5 메인 (모바일) ──────────────────────────────────
+  // 새 블록에는 hb-mo(PC에서 숨김), 대신하는 원래 블록에는 hb-hide-mo(모바일에서 숨김)를 붙인다
   function initMain() {
     var c = CONFIG.main;
     if (!c.enabled || !PAGE.main) { return; }
-    var best = q('.xans-product-listmain-1');
-    if (best && !best.id) { best.id = 'hb-best'; }
-    if (c.bestInfo && best) { decorateList(best); }
-    if (c.heroCta.enabled) { safe('heroCta', heroCta); }
+    if (c.hideCourse) { addClass(document.documentElement, 'hb-nocourse'); }
+    var mod = q('.xans-product-listmain-1');
+    var items = mod ? readList(mod) : [];
+    safe('mainTop', function () { mainTop(items); });
+    if (c.best.enabled && mod) { safe('mainBest', function () { mainBest(mod, items); }); }
+    if (c.reviews.enabled) { safe('mainReviews', mainReviews); }
+    safe('mainHeads', mainHeads);
     if (c.brandStory.enabled) { safe('brandStory', brandStory); }
   }
 
-  // 상품 목록(메인 진열)에 상품명·판매가·소비자가·할인율 표시
-  function decorateList(mod) {
-    addClass(mod, 'hb-list-info');
-    qa('li.prd_list_inner', mod).forEach(function (li) {
-      if (q('.hb-price', li)) { return; }
-      var desc = q('.description', li);
-      if (!desc) { return; }
-      var sale = num(text(q('li[rel="판매가"] > span:not(.title)', desc)));
-      var cons = num(text(q('li[rel="소비자가"] > span:not(.title)', desc)));
-      if (!sale) { return; }
-      var html = '';
-      if (cons > sale) { html += '<span class="hb-price__rate">' + Math.floor((cons - sale) / cons * 100) + '%</span>'; }
-      html += '<strong class="hb-price__sale">' + won(sale) + '</strong>';
-      if (cons > sale) { html += '<del class="hb-price__cons">' + won(cons) + '</del>'; }
-      var row = make('div', 'hb-price', html);
-      var name = q('strong.name', desc);
-      if (name) { after(name, row); } else { desc.appendChild(row); }
-    });
+  function inCloned(node) {
+    for (var n = node; n && n.nodeType === 1; n = n.parentNode) {
+      if ((' ' + n.className + ' ').indexOf(' slick-cloned ') >= 0) { return true; }
+    }
+    return false;
   }
+  function productNoOf(href) {
+    var m = String(href || '').match(/product_no=(\d+)|\/(\d+)\/category\//);
+    return m ? (m[1] || m[2]) : '';
+  }
+  function rateOf(p) { return p.cons > p.sale ? Math.floor((p.cons - p.sale) / p.cons * 100) : 0; }
+  function reviewCount(no) { return CONFIG.main.reviewCounts[no] || 0; }
 
-  function heroCta() {
-    var c = CONFIG.main.heroCta;
-    var wrap = q('.main_play_img_w');
-    if (!wrap || q('.hb-hero', wrap)) { return; }
-    addClass(wrap, 'hb-hero-wrap');
-    var box = make('div', 'hb-hero',
-      (c.eyebrow ? '<p class="hb-hero__eyebrow">' + esc(c.eyebrow) + '</p>' : '') +
-      '<p class="hb-hero__title">' + nl2br(c.title) + '</p>' +
-      (c.desc ? '<p class="hb-hero__desc">' + esc(c.desc) + '</p>' : '') +
-      '<div class="hb-hero__btns">' +
-        '<a class="hb-btn hb-btn--primary" href="' + esc(url(c.primary.href)) + '">' + esc(c.primary.text) + '</a>' +
-        (c.secondary ? '<a class="hb-btn hb-btn--ghost" href="' + esc(url(c.secondary.href)) + '">' + esc(c.secondary.text) + '</a>' : '') +
-      '</div>');
-    wrap.appendChild(box);
-    qa('a[href^="#"]', box).forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        var t = q(a.getAttribute('href'));
-        if (t) { e.preventDefault(); smoothTo(t); }
+  // 메인 진열(BEST)에서 상품 정보 읽기. 슬라이드 복제본은 빼고, 같은 상품은 한 번만
+  function readList(mod) {
+    var seen = {}, list = [];
+    qa('li.prd_list_inner', mod).forEach(function (li) {
+      if (inCloned(li)) { return; }
+      var a = q('.prdImg a', li) || q('a[href*="/product/"]', li);
+      var href = a ? a.getAttribute('href') : '';
+      var no = productNoOf(href);
+      var d = q('.description', li);
+      if (!no || seen[no] || !d) { return; }
+      seen[no] = true;
+      var img = q('.prdImg img', li) || q('.thumbnail img', li);
+      var name = text(q('strong.name', d)).replace(/^상품명\s*:\s*/, '');
+      var badge = (name.match(/^★([^★]{1,10})★\s*/) || [])[1] || '';
+      if (badge) { name = name.replace(/^★[^★]{1,10}★\s*/, ''); }
+      list.push({
+        no: no, href: href, name: name, badge: badge,
+        img: img ? img.getAttribute('src') : '',
+        sale: num(text(q('li[rel="판매가"] > span:not(.title)', d))),
+        cons: num(text(q('li[rel="소비자가"] > span:not(.title)', d)))
       });
     });
+    return list;
+  }
+  function findItem(items, no) {
+    for (var i = 0; i < items.length; i++) { if (items[i].no === String(no)) { return items[i]; } }
+    return null;
+  }
+  function loggedIn() { return !!q('.xans-layout-statelogon'); }
+  function priceHtml(p, cls) {
+    if (!p || !p.sale) { return ''; }
+    var r = rateOf(p);
+    return '<span class="' + cls + '">' +
+      (r ? '<em class="hb-rate">' + r + '%</em>' : '') +
+      '<strong class="hb-sale">' + won(p.sale) + '</strong>' +
+      (r ? '<del class="hb-cons">' + won(p.cons) + '</del>' : '') + '</span>';
+  }
+  function secHead(eyebrow, title, sub) {
+    return '<div class="hb-sec-head">' +
+      (eyebrow ? '<p class="hb-sec-head__eyebrow">' + esc(eyebrow) + '</p>' : '') +
+      '<h2 class="hb-sec-head__title">' + esc(title) + '</h2>' +
+      (sub ? '<p class="hb-sec-head__sub">' + sub + '</p>' : '') + '</div>';
+  }
+  var STARS = '<span class="hb-stars" aria-label="5점 만점에 5점">★★★★★</span>';
+  var ICONS = {
+    truck: '<path d="M2 6h12v10H2zM14 10h4.5L22 13.5V16h-8z"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/>',
+    medal: '<circle cx="12" cy="9" r="5.5"/><path d="M8.6 13.4 7 22l5-2.8L17 22l-1.6-8.6"/>',
+    ruler: '<path d="M3.5 15.5 15.5 3.5l5 5-12 12z"/><path d="M7.5 11.5l2 2M10.5 8.5l2 2M13.5 5.5l2 2"/>'
+  };
+  function icon(name) {
+    return '<svg class="hb-icon" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+  }
+
+  // 혜택 띠 + 첫 화면 + 안심 문구 (원래 슬라이드 .main_play_img_w 앞에 넣고, 모바일에서 슬라이드를 숨김)
+  function mainTop(items) {
+    var c = CONFIG.main;
+    var wrap = q('.main_play_img_w');
+    if (!wrap || q('.hb-top')) { return; }
+    var html = '';
+    var t = c.topbar;
+    if (t.enabled && !loggedIn()) {
+      html += '<a class="hb-topbar" href="' + esc(url(t.href)) + '">' +
+        '<span class="hb-topbar__text">' + esc(t.lead) + ' <b>' + esc(t.strong) + '</b></span>' +
+        '<span class="hb-topbar__cta">' + esc(t.cta) + ' &rsaquo;</span></a>';
+    }
+    var h = c.hero;
+    if (h.enabled && h.image) {
+      var p = findItem(items, h.productNo);
+      var link = url(p ? p.href : '/product/detail.html?product_no=' + h.productNo);
+      var n = reviewCount(h.productNo);
+      html += '<section class="hb-hero2" aria-label="' + esc(h.eyebrow) + '">' +
+        '<a class="hb-hero2__media" href="' + esc(link) + '">' +
+          '<img src="' + esc(h.image) + '" alt="' + esc(h.imageAlt) + '">' +
+          (h.badge ? '<span class="hb-hero2__badge">' + esc(h.badge) + '</span>' : '') +
+        '</a>' +
+        '<div class="hb-hero2__body">' +
+          '<p class="hb-hero2__eyebrow">' + esc(h.eyebrow) + '</p>' +
+          '<h2 class="hb-hero2__title">' + nl2br(h.title) + '</h2>' +
+          (h.desc ? '<p class="hb-hero2__desc">' + esc(h.desc) + '</p>' : '') +
+          (n ? '<a class="hb-hero2__review" href="' + esc(url('/product/detail.html?product_no=' + h.productNo)) + '#prdReview">' + STARS + ' 구매평 ' + n + '개 &rsaquo;</a>' : '') +
+          (p && p.sale ? '<p class="hb-hero2__price">' + priceHtml(p, 'hb-price2') + (h.unit ? '<span class="hb-hero2__unit">' + esc(h.unit) + '</span>' : '') + '</p>' : '') +
+          '<a class="hb-cta" href="' + esc(link) + '">' + esc(h.cta) + '</a>' +
+        '</div>' +
+      '</section>';
+    }
+    var tr = c.trust;
+    if (tr.enabled && tr.items.length) {
+      html += '<ul class="hb-trust">';
+      tr.items.forEach(function (it) {
+        html += '<li>' + icon(it.icon) + '<b>' + esc(it.title) + '</b><span>' + esc(it.desc) + '</span></li>';
+      });
+      html += '</ul>';
+    }
+    if (!html) { return; }
+    var box = make('div', 'hb-top hb-mo', html);
+    var header = q('#header');
+    if (header && header.offsetHeight) { box.style.paddingTop = header.offsetHeight + 'px'; }
+    wrap.parentNode.insertBefore(box, wrap);
+    var img = q('.hb-hero2__media img', box);
+    if (img) {
+      addClass(wrap, 'hb-hide-mo');
+      // 사진을 못 불러오면 새 첫 화면을 빼고 원래 슬라이드를 다시 보여 준다
+      img.onerror = function () {
+        var s = q('.hb-hero2', box);
+        if (s) { s.parentNode.removeChild(s); }
+        wrap.className = wrap.className.replace(/\s*\bhb-hide-mo\b/, '');
+      };
+    }
+  }
+
+  // BEST ITEMS 2열 카드 (원래 슬라이드는 모바일에서 숨김)
+  function mainBest(mod, items) {
+    var c = CONFIG.main.best;
+    if (!items.length || q('.hb-best')) { return; }
+    var html = secHead(c.eyebrow, c.title) + '<ul class="hb-grid">';
+    items.slice(0, c.max).forEach(function (p) {
+      var n = reviewCount(p.no);
+      html += '<li class="hb-card"><a href="' + esc(url(p.href)) + '">' +
+        '<span class="hb-card__img">' + (p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy">' : '') + '</span>' +
+        (p.badge ? '<em class="hb-card__tag">' + esc(p.badge) + '</em>' : '') +
+        '<span class="hb-card__name">' + esc(p.name) + '</span>' +
+        priceHtml(p, 'hb-price2 hb-price2--sm') +
+        (n ? '<span class="hb-card__review">★ 구매평 ' + n + '</span>' : '') +
+      '</a></li>';
+    });
+    html += '</ul><a class="hb-more" href="' + esc(url(c.moreHref)) + '">' + esc(c.moreText) + ' &rsaquo;</a>';
+    var box = make('section', 'hb-best hb-mo', html);
+    box.id = 'hb-best';
+    mod.parentNode.insertBefore(box, mod);
+    addClass(mod, 'hb-hide-mo');
+  }
+
+  // 구매평 묶음 (BEST 다음, 가로로 넘겨 보기)
+  function mainReviews() {
+    var c = CONFIG.main.reviews;
+    if (!c.items.length || q('.hb-reviews')) { return; }
+    var ref = q('.hb-best') || q('.xans-product-listmain-1');
+    if (!ref) { return; }
+    var n = reviewCount(c.productNo);
+    var link = url('/product/detail.html?product_no=' + c.productNo) + '#prdReview';
+    var html = secHead(c.eyebrow, c.title, STARS + ' ' + esc(c.product) + (n ? ' · 구매평 ' + n + '개' : '')) +
+      '<ul class="hb-reviews__list">';
+    c.items.forEach(function (t) {
+      html += '<li class="hb-review">' + STARS + '<p class="hb-review__text">' + esc(t) + '</p>' +
+        '<p class="hb-review__src">' + esc(c.source) + '</p></li>';
+    });
+    html += '</ul><a class="hb-more" href="' + esc(link) + '">' + esc(c.moreText) + (n ? ' (' + n + ')' : '') + ' &rsaquo;</a>';
+    after(ref, make('section', 'hb-reviews hb-mo', html));
+  }
+
+  // 기존 섹션 제목(영상 후기·인스타그램)을 새 제목 모양으로
+  function mainHeads() {
+    var c = CONFIG.main.heads;
+    function swap(old, h) {
+      if (!old || !h || q('.hb-sec-head', old.parentNode)) { return; }
+      var head = make('div', null, secHead(h.eyebrow, h.title)).firstChild;
+      addClass(head, 'hb-mo');
+      old.parentNode.insertBefore(head, old);
+      addClass(old, 'hb-hide-mo');
+    }
+    swap(q('.insta_feed > h2.title01'), c.recommended);
+    swap(q('.banner_instagram > h2'), c.instagram);
   }
 
   // 모바일 Brand story: 글씨가 이미지에 박혀 있어 너무 작다 → 이미지 윗부분만 보이고 문구는 HTML로
@@ -404,12 +600,4 @@
     window.addEventListener('load', function () { if (cssReady()) { run(); } });
   }
   onReady(start);
-  // 슬라이드 복제본(slick-cloned) 등 늦게 생기는 요소를 한 번 더 처리 (모든 처리는 중복 방지됨)
-  window.addEventListener('load', function () {
-    if (!ran) { return; }
-    safe('main(load)', function () {
-      var best = q('.xans-product-listmain-1');
-      if (PAGE.main && CONFIG.main.enabled && CONFIG.main.bestInfo && best) { decorateList(best); }
-    });
-  });
 })(window, document);

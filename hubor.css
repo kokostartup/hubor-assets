@@ -14,6 +14,9 @@
   --hb-line: #e6e3de;
   --hb-bg: #f7f5f1;
   --hb-sale: #d4382c;
+  --hb-green2: #2e6b4b;     /* 작은 제목·강조 (헤더색보다 밝은 초록) */
+  --hb-cream: #f4f0e8;      /* 혜택 띠·안심 문구·구매평 배경 */
+  --hb-star: #f2a516;
   --hb-kakao: #fee500;
   --hb-kakao-text: #191919;
   --hb-naver: #03c75a;
@@ -85,48 +88,142 @@
 @keyframes hb-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes hb-spin { to { transform: rotate(360deg); } }
 
-/* ── P1-5 메인: 상품명·가격 표시 (BEST ITEMS) ───────────── */
-.hb-list-info .description strong.name { display: block !important; margin: 10px 0 4px; }
-.hb-list-info .description strong.name a,
-.hb-list-info .description strong.name a span {
-  font-size: 13px !important; line-height: 1.4 !important; color: var(--hb-text) !important;
+/* ── P1-5 메인 (모바일 전용) ─────────────────────────
+ * hubor.js가 새 블록에는 .hb-mo(PC에서 숨김), 대신하는 원래 블록에는 .hb-hide-mo(모바일에서 숨김)를 붙인다.
+ * 순서: 혜택 띠 → 첫 화면(사진·문구·가격·버튼) → 안심 문구 3칸 → BEST 2열 카드 → 구매평 → (원래) 브랜드·영상·인스타
+ */
+@media (min-width: 768px) {
+  .hb-mo { display: none !important; }
 }
-.hb-list-info .description strong.name a {
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  word-break: keep-all; text-decoration: none;
-}
-.hb-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; margin: 0 0 4px; line-height: 1.4; }
-.hb-price__rate { font-size: 14px; font-weight: 700; color: var(--hb-sale); }
-.hb-price__sale { font-size: 14px; font-weight: 700; color: var(--hb-text); }
-.hb-price__cons { font-size: 12px; color: #aaa; }
-
-/* ── P1-5 메인 (모바일): 첫 화면 높이 줄이고 문구·버튼 얹기 ───── */
-.hb-hero { display: none; }
 @media (max-width: 767px) {
-  .hb-page-main .hb-hero-wrap,
-  .hb-page-main .hb-hero-wrap .main_slide_m,
-  .hb-page-main .hb-hero-wrap .main_slide_m .slick-list,
-  .hb-page-main .hb-hero-wrap .main_slide_m .slick-track,
-  .hb-page-main .hb-hero-wrap .main_slide_m .slick-slide,
-  .hb-page-main .hb-hero-wrap .main_slide_m .slick-slide > a {
-    height: 76vh !important; min-height: 460px;
+  .hb-hide-mo { display: none !important; }
+  .hb-nocourse #footer-banner, .hb-nocourse .hb-course-head { display: none !important; }
+
+  .hb-top, .hb-best, .hb-reviews { color: var(--hb-text); font-family: Pretendard, sans-serif; letter-spacing: -0.01em; }
+  .hb-top p, .hb-top h2, .hb-best h2, .hb-best p, .hb-reviews h2, .hb-reviews p, .hb-sec-head p, .hb-sec-head h2 { margin: 0; padding: 0; }
+  .hb-top em, .hb-best em, .hb-reviews em { font-style: normal; }
+  .hb-top a, .hb-best a, .hb-reviews a { text-decoration: none !important; -webkit-tap-highlight-color: transparent; }
+  .hb-stars { color: var(--hb-star); letter-spacing: 1px; }
+
+  /* 혜택 띠 */
+  .hb-top { padding-top: 60px; background: #fff; } /* 고정 헤더 높이 (JS가 실제 높이로 덮어씀) */
+  .hb-topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    height: 42px; padding: 0 12px 0 16px; background: var(--hb-cream);
+    font-size: 13px; color: var(--hb-text) !important;
   }
-  .hb-page-main .hb-hero-wrap { position: relative; overflow: hidden; }
-  .hb-hero {
-    display: block; position: absolute; left: 0; right: 0; bottom: 0; z-index: 1000;
-    padding: 72px 20px 24px; color: #fff;
-    background: linear-gradient(to top, rgba(0, 0, 0, .72) 0%, rgba(0, 0, 0, .35) 60%, rgba(0, 0, 0, 0) 100%);
+  .hb-topbar b { font-weight: 800; color: var(--hb-green); }
+  .hb-topbar__cta {
+    flex: none; padding: 6px 10px; border-radius: 999px; background: var(--hb-kakao);
+    color: var(--hb-kakao-text); font-size: 12px; font-weight: 700; line-height: 1;
   }
-  .hb-hero__eyebrow { margin: 0 0 6px; font-size: 12px; letter-spacing: .12em; opacity: .85; }
-  .hb-hero__title { margin: 0 0 8px; font-size: 26px; font-weight: 700; line-height: 1.3; word-break: keep-all; }
-  .hb-hero__desc { margin: 0 0 16px; font-size: 14px; line-height: 1.5; opacity: .9; }
-  .hb-hero__btns { display: flex; gap: 8px; }
-  .hb-btn {
-    flex: 1; display: flex; align-items: center; justify-content: center; height: 48px;
-    border-radius: 8px; font-size: 14px; font-weight: 700; text-decoration: none !important;
+
+  /* 첫 화면: 사진(4:3) + 문구·가격·버튼 */
+  .hb-hero2__media { position: relative; display: block; height: 0; padding-top: 75%; overflow: hidden; background: #4b6b45; }
+  .hb-hero2__media img {
+    position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: 50% 80%;
   }
-  .hb-btn--primary { background: #fff; color: var(--hb-green) !important; }
-  .hb-btn--ghost { border: 1px solid rgba(255, 255, 255, .8); color: #fff !important; }
+  .hb-hero2__badge {
+    position: absolute; left: 16px; top: 16px; padding: 6px 10px; border-radius: 999px;
+    background: rgba(255, 255, 255, .94); color: var(--hb-green);
+    font-size: 11px; font-weight: 800; line-height: 1; letter-spacing: .14em;
+  }
+  .hb-hero2__body { padding: 20px 20px 24px; }
+  .hb-hero2__eyebrow { margin-bottom: 6px !important; font-size: 13px; font-weight: 700; color: var(--hb-green2); }
+  .hb-hero2__title { font-size: 26px; font-weight: 800; line-height: 1.3; letter-spacing: -0.03em; word-break: keep-all; color: var(--hb-text); }
+  .hb-hero2__desc { margin-top: 8px !important; font-size: 14px; line-height: 1.5; color: var(--hb-sub); word-break: keep-all; }
+  .hb-hero2__review { display: inline-block; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--hb-text) !important; }
+  .hb-hero2__price { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px !important; }
+  .hb-hero2__unit {
+    padding: 3px 7px; border: 1px solid var(--hb-line); border-radius: 4px;
+    font-size: 12px; line-height: 1.3; color: var(--hb-sub);
+  }
+  .hb-price2 { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; line-height: 1.3; }
+  .hb-price2 .hb-rate { font-size: 22px; font-weight: 800; color: var(--hb-sale); }
+  .hb-price2 .hb-sale { font-size: 22px; font-weight: 800; color: var(--hb-text); }
+  .hb-price2 .hb-cons { font-size: 14px; color: #a8a8a8; }
+  .hb-cta {
+    display: flex; align-items: center; justify-content: center; gap: 6px; height: 54px; margin-top: 18px;
+    border-radius: 10px; background: var(--hb-green); color: #fff !important;
+    font-size: 16px; font-weight: 700;
+  }
+  .hb-cta::after { content: "\2192"; font-weight: 400; }
+
+  /* 안심 문구 3칸 */
+  .hb-trust {
+    display: flex; margin: 0; padding: 14px 4px; list-style: none;
+    background: var(--hb-cream);
+  }
+  .hb-trust li {
+    flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0;
+    padding: 0 4px; text-align: center; border-left: 1px solid rgba(16, 42, 30, .12);
+  }
+  .hb-trust li:first-child { border-left: 0; }
+  .hb-trust b { font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--hb-text); word-break: keep-all; }
+  .hb-trust span { font-size: 11px; line-height: 1.4; color: var(--hb-sub); word-break: keep-all; }
+  .hb-icon {
+    width: 24px; height: 24px; margin-bottom: 6px; fill: none; stroke: var(--hb-green);
+    stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  /* 섹션 제목 (새 블록과 기존 영상·인스타 제목 공통) */
+  .hb-sec-head { margin: 0 0 18px; padding: 0 16px; }
+  .hb-sec-head__eyebrow { margin-bottom: 4px !important; font-size: 11px; font-weight: 700; letter-spacing: .16em; color: var(--hb-green2); }
+  .hb-sec-head .hb-sec-head__title {
+    /* 인스타 제목의 그라데이션 글자(background-clip:text, 투명 글자색)를 풀어 준다 */
+    display: block; margin: 0; padding: 0; background: none; -webkit-text-fill-color: currentColor;
+    font-family: Pretendard, sans-serif; font-size: 21px; font-weight: 800; line-height: 1.35;
+    letter-spacing: -0.03em; color: var(--hb-text) !important; word-break: keep-all; text-align: left;
+  }
+  .hb-sec-head__sub { margin-top: 6px !important; font-size: 13px; color: var(--hb-sub); }
+
+  /* BEST 2열 카드 */
+  .hb-best { padding: 44px 0 0; background: #fff; }
+  .hb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 10px; margin: 0; padding: 0 16px; list-style: none; }
+  .hb-card { min-width: 0; margin: 0; padding: 0; }
+  .hb-card a { display: block; color: var(--hb-text) !important; }
+  .hb-card__img { position: relative; display: block; height: 0; padding-top: 100%; overflow: hidden; border-radius: 8px; background: #f3f3f1; }
+  .hb-card__img img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hb-card__tag {
+    display: inline-block; margin: 10px 0 0; padding: 3px 6px; border-radius: 4px;
+    background: var(--hb-green); color: #fff; font-size: 11px; font-weight: 700; line-height: 1.2;
+  }
+  .hb-card__name {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    margin: 10px 0 4px; font-size: 14px; line-height: 1.4; word-break: keep-all;
+  }
+  .hb-card__tag + .hb-card__name { margin-top: 6px; }
+  .hb-price2--sm .hb-rate, .hb-price2--sm .hb-sale { font-size: 15px; }
+  .hb-price2--sm .hb-cons { font-size: 12px; }
+  .hb-card__review { display: block; margin-top: 4px; font-size: 12px; color: var(--hb-sub); }
+  .hb-more {
+    display: flex; align-items: center; justify-content: center; height: 48px; margin: 26px 16px 0;
+    border: 1px solid #d9d5cd; border-radius: 10px; background: #fff;
+    font-size: 14px; font-weight: 600; color: var(--hb-text) !important;
+  }
+
+  /* 구매평 (가로로 넘겨 보기) */
+  .hb-reviews { margin-top: 44px; padding: 40px 0 36px; background: var(--hb-cream); }
+  .hb-reviews__list {
+    display: flex; gap: 10px; margin: 0; padding: 0 16px 4px; list-style: none;
+    overflow-x: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; scroll-padding: 0 16px;
+    scrollbar-width: none;
+  }
+  .hb-reviews__list::-webkit-scrollbar { display: none; }
+  .hb-review {
+    flex: 0 0 78%; box-sizing: border-box; display: flex; flex-direction: column;
+    margin: 0; padding: 18px 16px 16px; border-radius: 12px; background: #fff; scroll-snap-align: start;
+  }
+  .hb-review .hb-stars { font-size: 13px; }
+  .hb-review__text {
+    display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
+    margin: 10px 0 14px !important; font-size: 14px; line-height: 1.6; word-break: keep-all; color: var(--hb-text);
+  }
+  .hb-review__src { margin-top: auto !important; font-size: 12px; color: var(--hb-sub); }
+
+  /* 기존 영상·인스타 섹션: 새 제목 아래 여백 정리 */
+  .hb-page-main .insta_feed > .hb-sec-head, .hb-page-main .banner_instagram > .hb-sec-head { margin-bottom: 16px; }
 
   /* Brand story: 이미지는 윗부분(하늘·깃발)만, 문구는 큰 글씨 HTML로 */
   .hb-brand-crop .banner_img img { display: block; width: 100%; height: 28vw; object-fit: cover; object-position: 50% 0; }
