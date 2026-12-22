@@ -16,7 +16,7 @@
   if (window.HUBOR && window.HUBOR.loaded) { return; }
   var HB = window.HUBOR = window.HUBOR || {};
   HB.loaded = true;
-  HB.version = '2026-12-02.4';
+  HB.version = '2026-12-22.4';
 
   // 이 스크립트의 주소 (CSS를 같은 폴더에서 불러오기 위해). 실행 중에만 알 수 있어 맨 앞에서 잡는다
   var SCRIPT_SRC = (function () {
@@ -48,8 +48,9 @@
     // (리뉴얼 안내·당일 발송·안세호프로·사이즈표), 로그인 페이지 신규가입 쿠폰 배너
     main: {
       enabled: true,
-      // 상품별 구매평 수 (2026-12-02 상품 상세 탭에서 확인). 숫자는 손으로 갱신한다. 0이면 표시하지 않는다
-      reviewCounts: { '28': 159, '11': 7, '55': 6, '30': 5, '32': 4 },
+      // 페이지를 연 뒤 이 시간(ms)이 지났거나 고객이 이미 화면을 내렸으면 메인을 바꾸지 않는다 (보던 화면이 갑자기 바뀌지 않게)
+      // 카페24는 원래 메인의 이미지가 다 내려온 뒤에야 이 스크립트를 넣는다 → 메인 이미지가 무거우면 늦어진다
+      maxWait: 8000,
       // 첫 화면: 사진 한 장(화면 가득) + 문구 한 줄 + 버튼 하나. 가격·구매평은 바로 아래 pick으로 내린다
       // 기존 슬라이드(모델 사진)는 모바일에서 숨기고, 사진을 못 불러오면 원래 슬라이드를 다시 보여 준다
       hero: {
@@ -91,6 +92,7 @@
         enabled: true,
         lead: '신규 가입하면',
         strong: '3,000원 쿠폰',
+        note: '발급 후 7일간, 2만원 이상 구매 시', // 로그인 페이지 쿠폰 배너의 유의사항
         cta: '카카오 1초 가입',
         href: '/member/login.html?hubor_sns=kakao'
       },
@@ -103,7 +105,7 @@
           { icon: 'ruler', title: '남녀 18~26호', desc: '손 크기별 사이즈' }
         ]
       },
-      // BEST ITEMS: 슬라이드 대신 2열 카드 (이름·할인율·가격·구매평 수)
+      // BEST ITEMS: 슬라이드 대신 2열 카드 (이름·할인율·가격·쿠폰 적용가)
       best: {
         enabled: true,
         eyebrow: 'BEST ITEMS',
@@ -218,10 +220,13 @@
     join: /^\/member\/(join|agreement)\.html$/.test(PATH),
     login: /^\/member\/login\.html$/.test(PATH),
     member: /^\/member\//.test(PATH),
+    order: /^\/order\//.test(PATH),
     main: PATH === '/' || PATH === '/index.html'
   };
   HB.page = PAGE;
   HB.url = url;
+  // 장바구니·주문서·주문완료에서는 아무것도 하지 않는다 (결제 흐름은 원본 그대로 둔다)
+  if (PAGE.order) { HB.active = false; return; }
 
   // 화면 구분 클래스 (CSS에서 사용) — 가능한 한 일찍 붙인다
   (function () {
@@ -289,11 +294,21 @@
     var btn = q(type === 'kakao' ? '.xans-member-login .btnKakao' : '.xans-member-login .btnNaver') ||
               q(type === 'kakao' ? '.btnKakao' : '.btnNaver');
     if (!btn || / displaynone /.test(' ' + btn.className + ' ')) { return; }
+    // 한 번 쓴 신호는 주소에서 지운다. 남겨 두면 카카오에서 '뒤로' 왔을 때 또 카카오로 보내져 빠져나올 수 없다
+    var clean = location.search.replace(/([?&])hubor_sns=[^&]*&?/, '$1').replace(/[?&]$/, '');
+    try { window.history.replaceState(null, '', location.pathname + clean + location.hash); } catch (e) { return; }
     if (type === 'kakao') {
       // 카카오싱크는 페이지 이동 방식이라 바로 실행해도 팝업 차단이 없다
       var s = sheet({ type: 'kakao', loading: true, message: '카카오로 연결하고 있어요…' });
-      setTimeout(function () { btn.click(); }, 400);
-      setTimeout(function () {
+      var go = setTimeout(function () {
+        // 버튼 링크(#none)가 방문 기록에 한 칸을 더 만들지 않게 이번 한 번만 링크 이동을 막는다 (카카오 연결은 onclick이 한다)
+        var stay = function (e) { e.preventDefault(); btn.removeEventListener('click', stay); };
+        btn.addEventListener('click', stay);
+        btn.click();
+      }, 400);
+      // 카카오로 떠나면 안내창과 예약을 정리한다 ('뒤로' 왔을 때 남아 있지 않게)
+      window.addEventListener('pagehide', function () { clearTimeout(go); clearTimeout(retry); s.close(); });
+      var retry = setTimeout(function () {
         s.close();
         sheet({ type: 'kakao', message: '카카오 연결 화면이 열리지 않았다면\n아래 버튼을 눌러 주세요.', button: '카카오로 계속하기', onGo: function () { btn.click(); } });
       }, 6000);
@@ -308,6 +323,68 @@
   function initMain() {
     var c = CONFIG.main;
     if (!c.enabled || !PAGE.main) { return; }
+    // 첫 화면 사진을 다 받은 다음 한 번에 바꾼다 (빈 화면이 보이지 않게). 그 사이 고객이 보기 시작했으면 바꾸지 않는다
+    var h = c.hero, v = h.enabled ? h.variants[heroKey(h)] : null;
+    var ready = function () {
+      if (tooLate()) { HB.mainSkipped = true; skippedBadge(); return; }
+      safe('main', renderMain);
+    };
+    if (!v || !v.image || !isMobile()) { ready(); return; }
+    if (tooLate()) { ready(); return; }
+    var img = new Image();
+    img.onload = img.onerror = ready;
+    img.src = v.image;
+  }
+  function isMobile() { return !window.matchMedia || window.matchMedia('(max-width: 767px)').matches; }
+  // 고객이 이미 화면을 내렸거나 연 지 오래됐는지. 메인은 모바일에서만 바뀌므로 PC에서는 따지지 않는다
+  function tooLate() {
+    if (!isMobile()) { return false; }
+    var t = window.performance && performance.now ? performance.now() : 0;
+    return t > CONFIG.main.maxWait || (scrollTop() > 10 && backTo() < 0);
+  }
+  function scrollTop() { return window.pageYOffset || document.documentElement.scrollTop || 0; }
+
+  // 새 메인을 보다가 상품으로 갔다가 '뒤로' 오거나 새로고침하면 브라우저가 스크롤 위치를 되살린다.
+  // 이것을 "고객이 이미 내렸다"로 보면 방금 보던 새 메인이 원래 메인으로 바뀐다 → 보던 위치를 기억해 두고 새 메인으로 되돌린다.
+  // 방문 기록 한 칸마다 이름표(history.state.hbMain)를 붙이므로, 새로 연 메인에는 적용되지 않는다
+  function mainKey() { var s = window.history.state; return s && typeof s === 'object' && s.hbMain ? 'hubor_main_' + s.hbMain : ''; }
+  // 되돌릴 위치. 처음 연 메인이거나, 되살아난 위치에서 고객이 그새 더 움직였으면 -1
+  function backTo() {
+    var y = -1;
+    try { var v = mainKey() && window.sessionStorage.getItem(mainKey()); if (v) { y = Number(v); } } catch (e) { return -1; }
+    if (!(y >= 0)) { return -1; }
+    if (scrollTop() <= 10) { return y; } // 아래 scrollRestoration='manual' 덕분에 보통은 맨 위에서 시작한다
+    var end = document.documentElement.scrollHeight - window.innerHeight; // 원래 메인이 더 짧으면 끝에서 멈춘다
+    return Math.abs(scrollTop() - Math.min(y, end)) < 60 ? y : -1;
+  }
+  function tagMain(id) {
+    if (mainKey()) { return; }
+    var s = {}, old = window.history.state;
+    if (old && typeof old === 'object') { for (var k in old) { s[k] = old[k]; } }
+    else if (old !== null && old !== undefined) { return; } // 다른 스크립트가 쓰는 값이면 건드리지 않는다
+    s.hbMain = id;
+    window.history.replaceState(s, '');
+  }
+  function rememberMain() {
+    try {
+      tagMain(String(new Date().getTime()));
+      var key = mainKey();
+      if (!key) { return; }
+      // 위치는 우리가 되돌린다. 브라우저는 원래 메인을 기준으로 되살려서 새 메인과 어긋난다
+      if ('scrollRestoration' in window.history) { window.history.scrollRestoration = 'manual'; }
+      // 메뉴 버튼 같은 #none 링크는 방문 기록에 새 칸을 만든다 → 그 칸에도 같은 이름표를 붙인다
+      window.addEventListener('hashchange', function () {
+        try { tagMain(key.replace('hubor_main_', '')); window.history.scrollRestoration = 'manual'; } catch (e) { /* 무시 */ }
+      });
+      window.addEventListener('pagehide', function () {
+        try { window.sessionStorage.setItem(key, String(Math.round(scrollTop()))); } catch (e) { /* 저장소 차단 */ }
+      });
+    } catch (e) { /* 기록을 못 쓰면 되돌리기만 안 된다 */ }
+  }
+
+  function renderMain() {
+    var c = CONFIG.main;
+    var back = isMobile() ? backTo() : -1;
     if (c.hideCourse) { addClass(document.documentElement, 'hb-nocourse'); }
     var mod = q('.xans-product-listmain-1');
     var items = mod ? readList(mod) : [];
@@ -316,6 +393,11 @@
     if (c.reviews.enabled) { safe('mainReviews', mainReviews); }
     safe('mainHeads', mainHeads);
     if (c.brandStory.enabled) { safe('brandStory', brandStory); }
+    if (isMobile()) {
+      fillRating(c.pick.productNo);
+      if (back > 10) { window.scrollTo(0, back); }
+      rememberMain();
+    }
   }
 
   function inCloned(node) {
@@ -328,8 +410,38 @@
     var m = String(href || '').match(/product_no=(\d+)|\/(\d+)\/category\//);
     return m ? (m[1] || m[2]) : '';
   }
-  function rateOf(p) { return p.cons > p.sale ? Math.floor((p.cons - p.sale) / p.cons * 100) : 0; }
-  function reviewCount(no) { return CONFIG.main.reviewCounts[no] || 0; }
+  // 할인율은 쇼핑몰 상품 목록과 같은 방식(반올림)으로 계산한다
+  function rateOf(cons, price) { return price && cons > price ? Math.round((cons - price) / cons * 100) : 0; }
+
+  // 구매평 수와 평균 별점: 상품 페이지에 들어 있는 검색엔진용 데이터(aggregateRating)에서 읽는다.
+  // 숫자를 손으로 적지 않는다. 못 읽으면 숫자 없이 "구매평 보기"로 둔다. 30분 동안 기억해 다시 부르지 않는다
+  function loadRating(no, done) {
+    var key = 'hubor_rating_' + no, now = new Date().getTime();
+    try {
+      var old = JSON.parse(window.sessionStorage.getItem(key) || 'null');
+      if (old && now - old.at < 1800000) { done(old); return; }
+    } catch (e) { /* 저장소 차단 */ }
+    var x = new XMLHttpRequest();
+    x.open('GET', url('/product/detail.html?product_no=' + no));
+    x.onload = function () {
+      var m = x.status === 200 && x.responseText.match(/"aggregateRating"\s*:\s*\{[^{}]*\}/);
+      if (!m) { return; }
+      var r;
+      try { r = JSON.parse('{' + m[0] + '}').aggregateRating; } catch (e) { return; }
+      var got = { count: Number(r.reviewCount) || 0, score: Number(r.ratingValue) || 0, at: now };
+      if (!got.count || !got.score) { return; }
+      try { window.sessionStorage.setItem(key, JSON.stringify(got)); } catch (e) { /* 저장소 차단 */ }
+      safe('rating', function () { done(got); });
+    };
+    x.send();
+  }
+  function fillRating(no) {
+    loadRating(no, function (r) {
+      qa('[data-hb-rating="' + no + '"]').forEach(function (node) {
+        node.innerHTML = '<span class="hb-stars" aria-hidden="true">★</span> <b>' + r.score.toFixed(1) + '</b> · 구매평 ' + r.count + '개';
+      });
+    });
+  }
 
   // 메인 진열(BEST)에서 상품 정보 읽기. 슬라이드 복제본은 빼고, 같은 상품은 한 번만
   function readList(mod) {
@@ -350,7 +462,9 @@
         no: no, href: href, name: name, badge: badge,
         img: img ? img.getAttribute('src') : '',
         sale: num(text(q('li[rel="판매가"] > span:not(.title)', d))),
-        cons: num(text(q('li[rel="소비자가"] > span:not(.title)', d)))
+        cons: num(text(q('li[rel="소비자가"] > span:not(.title)', d))),
+        // 상품 페이지에서 쿠폰을 받아 쓰면 되는 값. 쿠폰이 있는 상품에만 있고, 쇼핑몰이 진열에 넣어 준 숫자를 그대로 쓴다
+        best: num(text(q('li[rel="최적할인가"] > span:not(.title)', d)))
       });
     });
     return list;
@@ -362,11 +476,14 @@
   function loggedIn() { return !!q('.xans-layout-statelogon'); }
   function priceHtml(p, cls) {
     if (!p || !p.sale) { return ''; }
-    var r = rateOf(p);
+    var r = rateOf(p.cons, p.sale);
+    var best = p.best && p.best < p.sale ? p.best : 0;
+    var br = rateOf(p.cons, best);
     return '<span class="' + cls + '">' +
       (r ? '<em class="hb-rate">' + r + '%</em>' : '') +
       '<strong class="hb-sale">' + won(p.sale) + '</strong>' +
-      (r ? '<del class="hb-cons">' + won(p.cons) + '</del>' : '') + '</span>';
+      (r ? '<del class="hb-cons">' + won(p.cons) + '</del>' : '') + '</span>' +
+      (best ? '<span class="hb-bestprice">쿠폰 받으면 <b>' + won(best) + '</b>' + (br ? ' (' + br + '%)' : '') + '</span>' : '');
   }
   function secHead(eyebrow, title, sub) {
     return '<div class="hb-sec-head">' +
@@ -374,6 +491,7 @@
       '<h2 class="hb-sec-head__title">' + esc(title) + '</h2>' +
       (sub ? '<p class="hb-sec-head__sub">' + sub + '</p>' : '') + '</div>';
   }
+  // 인용한 구매평 하나하나의 별점 (모두 5점인 구매평만 골랐다). 전체 평균은 fillRating이 실제 값으로 채운다
   var STARS = '<span class="hb-stars" aria-label="5점 만점에 5점">★★★★★</span>';
   var ICONS = {
     truck: '<path d="M2 6h12v10H2zM14 10h4.5L22 13.5V16h-8z"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/>',
@@ -412,7 +530,6 @@
         '</span></a>';
     }
     if (pk.enabled) {
-      var n = reviewCount(pk.productNo);
       var t = c.coupon;
       html += '<section class="hb-pick" aria-label="' + esc(pk.eyebrow) + '">' +
         '<p class="hb-pick__eyebrow">' + esc(pk.eyebrow) + '</p>' +
@@ -424,11 +541,12 @@
             priceHtml(p, 'hb-price2 hb-price2--md') +
           '</span>' +
         '</a>' +
-        (n ? '<a class="hb-pick__review" href="' + esc(url('/product/detail.html?product_no=' + pk.productNo)) + '#prdReview">' +
-          STARS + '<b>구매평 ' + n + '개</b><span>모두 보기 &rsaquo;</span></a>' : '') +
+        '<a class="hb-pick__review" href="' + esc(url('/product/detail.html?product_no=' + pk.productNo)) + '#prdReview">' +
+          '<span class="hb-pick__score" data-hb-rating="' + esc(pk.productNo) + '">구매평</span><span class="hb-pick__all">모두 보기 &rsaquo;</span></a>' +
         '<a class="hb-cta" href="' + esc(link) + '">' + esc(pk.cta) + '</a>' +
         (t.enabled && !loggedIn() ? '<a class="hb-coupon" href="' + esc(url(t.href)) + '">' +
-          '<span class="hb-coupon__text">' + esc(t.lead) + ' <b>' + esc(t.strong) + '</b></span>' +
+          '<span class="hb-coupon__text">' + esc(t.lead) + ' <b>' + esc(t.strong) + '</b>' +
+            (t.note ? '<small class="hb-coupon__note">' + esc(t.note) + '</small>' : '') + '</span>' +
           '<span class="hb-coupon__cta">' + esc(t.cta) + ' &rsaquo;</span></a>' : '') +
       '</section>';
     }
@@ -468,13 +586,11 @@
     if (!items.length || q('.hb-best')) { return; }
     var html = secHead(c.eyebrow, c.title) + '<ul class="hb-grid">';
     items.slice(0, c.max).forEach(function (p) {
-      var n = reviewCount(p.no);
       html += '<li class="hb-card"><a href="' + esc(url(p.href)) + '">' +
         '<span class="hb-card__img">' + (p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy">' : '') + '</span>' +
         (p.badge ? '<em class="hb-card__tag">' + esc(p.badge) + '</em>' : '') +
         '<span class="hb-card__name">' + esc(p.name) + '</span>' +
         priceHtml(p, 'hb-price2 hb-price2--sm') +
-        (n ? '<span class="hb-card__review">★ 구매평 ' + n + '</span>' : '') +
       '</a></li>';
     });
     html += '</ul><a class="hb-more" href="' + esc(url(c.moreHref)) + '">' + esc(c.moreText) + ' &rsaquo;</a>';
@@ -490,15 +606,14 @@
     if (!c.items.length || q('.hb-reviews')) { return; }
     var ref = q('.hb-best') || q('.xans-product-listmain-1');
     if (!ref) { return; }
-    var n = reviewCount(c.productNo);
     var link = url('/product/detail.html?product_no=' + c.productNo) + '#prdReview';
-    var html = secHead(c.eyebrow, c.title, STARS + ' ' + esc(c.product) + (n ? ' · 구매평 ' + n + '개' : '')) +
+    var html = secHead(c.eyebrow, c.title, esc(c.product) + ' <span data-hb-rating="' + esc(c.productNo) + '"></span>') +
       '<ul class="hb-reviews__list">';
     c.items.forEach(function (t) {
       html += '<li class="hb-review">' + STARS + '<p class="hb-review__text">' + esc(t) + '</p>' +
         '<p class="hb-review__src">' + esc(c.source) + '</p></li>';
     });
-    html += '</ul><a class="hb-more" href="' + esc(link) + '">' + esc(c.moreText) + (n ? ' (' + n + ')' : '') + ' &rsaquo;</a>';
+    html += '</ul><a class="hb-more" href="' + esc(link) + '">' + esc(c.moreText) + ' &rsaquo;</a>';
     after(ref, make('section', 'hb-reviews hb-mo', html));
   }
 
@@ -533,6 +648,8 @@
     var c = CONFIG.course;
     var banner = q('#footer-banner');
     if (!c.enabled || !banner || PAGE.member || q('.hb-course-head')) { return; }
+    // 모바일 메인: 새 메인이면 배너를 숨기고, 원래 메인을 그대로 둘 때는 제목도 붙이지 않는다
+    if (PAGE.main && CONFIG.main.enabled && CONFIG.main.hideCourse && isMobile()) { return; }
     var head = make('div', 'hb-course-head',
       '<h2 class="hb-course-head__title">' + esc(c.title) + '</h2>' +
       '<p class="hb-course-head__desc">' + esc(c.desc) +
@@ -605,6 +722,11 @@
       } else { location.reload(); }
     });
     document.body.appendChild(b);
+  }
+  // 미리보기에서만: 늦게 열려 원래 메인을 그대로 둔 경우를 알려 준다
+  function skippedBadge() {
+    var b = q('.hb-preview-badge');
+    if (b) { b.insertBefore(document.createTextNode('(늦게 열려 원래 화면 · 새로고침) '), q('a', b)); }
   }
 
   // ── 실행 ─────────────────────────────────────────────
